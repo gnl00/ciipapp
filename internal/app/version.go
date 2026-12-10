@@ -1,4 +1,4 @@
 package app
 
 // Version is checked against the release tag and bundle metadata before packaging.
-var Version = "0.15.1"
+var Version = "0.15.2"

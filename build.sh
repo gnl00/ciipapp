@@ -9,4 +9,4 @@ case "$target_arch" in
 esac
 # Build TypeScript first so Go embeds the current production assets.
 npm run build:app
-CGO_ENABLED=1 go run github.com/egoist/mygo/cmd/mygo build -platform "darwin/$target_arch" -skip-dmg -skip-notarize "$@"
+CGO_ENABLED=1 go tool mygo build -platform "darwin/$target_arch" -skip-dmg -skip-notarize "$@"

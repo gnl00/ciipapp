@@ -54,7 +54,7 @@ ciip/
 2. `npm run build:app`先严格检查TypeScript，再由Vite构建编辑器。
 3. 贴图入口编为IIFE，以`CiipPin.startPin(initial)`启动；模板和CSS内联，不依赖空白原生页的相对模块URL。
 4. Go资源包`ciip/frontend`嵌入编译后的dist。由于Go embed不能引用父目录，薄资源适配文件与dist相邻，不复制资源到internal或使用软链接。
-5. `./build.sh`自动执行前端构建，再用固定MyGo0.7.4编译应用。
+5. `./build.sh` 自动执行前端构建，再使用 `go.mod` 锁定的 MyGo 版本编译应用。
 
 PinHTML的三个格式参数仍依次是共享tokens、已编译的贴图脚本、初始JSON。构建脚本仅转义模板自身的百分号，不二次解释脚本和JSON参数。构建契约检查原生入口存在，Go检查资源可达性及格式参数。
 
