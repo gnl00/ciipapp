@@ -33,6 +33,7 @@ func TestQuickPlacementPreservesOriginalCoordinates(t *testing.T) {
 		x, y, scale   float64
 	}{
 		{"retina", 1200, 800, ScreenRect{X: 123.25, Y: 107.5, Width: 600, Height: 400}, 20, 123.25, 107.5, .5},
+		{"narrow capture near right edge", 160, 120, ScreenRect{X: 1340, Y: 200, Width: 80, Height: 60}, 20, 1340, 200, .5},
 		{"negative x", 600, 400, ScreenRect{X: -1800.5, Y: 100.25, Width: 600, Height: 400}, 10, -1800.5, 100.25, 1},
 		{"negative y", 300, 200, ScreenRect{X: 200.75, Y: -1100.25, Width: 300, Height: 200}, 30, 200.75, -1100.25, 1},
 	} {
@@ -123,17 +124,17 @@ func TestQuickPlacementValidationAndJSON(t *testing.T) {
 		t.Fatal(err)
 	}
 	panel := object["panel"].(map[string]any)
-	if len(panel) != 4 || panel["width"] != float64(320) || object["original"] != false {
+	if len(panel) != 4 || panel["width"] != float64(got.Panel.Width) || object["original"] != false {
 		t.Fatalf("unexpected placement JSON: %s", raw)
 	}
 }
 
 func TestQuickWindowTracksCaptureSizeInsteadOfCoveringDisplay(t *testing.T) {
-	got, err := placeQuickImage(1200, 800, &ScreenRect{X: 200, Y: 150, Width: 600, Height: 400}, quickDisplays(), mygo.Point{})
+	got, err := placeQuickImage(1600, 800, &ScreenRect{X: 200, Y: 150, Width: 800, Height: 400}, quickDisplays(), mygo.Point{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Panel.Width != 624 || got.Panel.Height != 540 {
+	if got.Panel.Width != 824 || got.Panel.Height != 540 {
 		t.Fatalf("compact window=%+v, want capture plus chrome", got.Panel)
 	}
 	if got.Panel.Width >= 1440 || got.Panel.Height >= 825 {
@@ -151,7 +152,7 @@ func TestQuickWindowMinimumSizeKeepsTinyCaptureAndToolbarReachable(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Panel.Width != quickMinWidth || got.Panel.Height != quickMinHeight {
+	if got.Panel.Width-2*quickWindowSide != 680 || got.Panel.Height != quickMinHeight {
 		t.Fatalf("tiny window has inaccessible chrome: %+v", got)
 	}
 	if got.Image.Y < quickWindowTop || got.Image.Y+got.Image.Height > float64(got.Panel.Height-quickWindowBottom) {
@@ -160,6 +161,17 @@ func TestQuickWindowMinimumSizeKeepsTinyCaptureAndToolbarReachable(t *testing.T)
 	if got.Scale != .5 {
 		t.Fatalf("tiny Retina capture upscaled: %g", got.Scale)
 	}
+}
+
+func TestQuickToolbarKeepsNarrowCaptureNearScreenEdge(t *testing.T) {
+	source := ScreenRect{X: 1360, Y: 200, Width: 80, Height: 60}
+	got, err := placeQuickImage(160, 120, &source, quickDisplays(), mygo.Point{})
+	if err != nil || got.Original {
+		t.Fatalf("placement=%+v, error=%v", got, err)
+	}
+	nearQuick(t, float64(got.Panel.X)+got.Image.X, source.X-quickWindowSide)
+	nearQuick(t, float64(got.Panel.Y)+got.Image.Y, source.Y)
+	nearQuick(t, got.Scale, .5)
 }
 
 func TestQuickWindowFitsSmallWorkAreaAndRejectsUnusableDisplays(t *testing.T) {
@@ -179,20 +191,20 @@ func TestQuickWindowFitsSmallWorkAreaAndRejectsUnusableDisplays(t *testing.T) {
 }
 
 func TestQuickWindowResizeKeepsOppositeEdgesFixed(t *testing.T) {
-	initial := ScreenRect{X: -400, Y: 100, Width: 624, Height: 540}
+	initial := ScreenRect{X: -400, Y: 100, Width: 824, Height: 540}
 	work := mygo.Rectangle{Width: 1440, Height: 900}
 	for _, tc := range []struct {
 		edge string
 		want ScreenRect
 	}{
-		{"e", ScreenRect{-400, 100, 674, 540}},
-		{"s", ScreenRect{-400, 100, 624, 580}},
-		{"w", ScreenRect{-350, 100, 574, 540}},
-		{"n", ScreenRect{-400, 140, 624, 500}},
-		{"ne", ScreenRect{-400, 140, 674, 500}},
-		{"nw", ScreenRect{-350, 140, 574, 500}},
-		{"se", ScreenRect{-400, 100, 674, 580}},
-		{"sw", ScreenRect{-350, 100, 574, 580}},
+		{"e", ScreenRect{-400, 100, 874, 540}},
+		{"s", ScreenRect{-400, 100, 824, 580}},
+		{"w", ScreenRect{-350, 100, 774, 540}},
+		{"n", ScreenRect{-400, 140, 824, 500}},
+		{"ne", ScreenRect{-400, 140, 874, 500}},
+		{"nw", ScreenRect{-350, 140, 774, 500}},
+		{"se", ScreenRect{-400, 100, 874, 580}},
+		{"sw", ScreenRect{-350, 100, 774, 580}},
 	} {
 		got, err := transformQuickBounds(initial, tc.edge, 50, 40, work)
 		if err != nil || got != tc.want {
@@ -200,25 +212,25 @@ func TestQuickWindowResizeKeepsOppositeEdgesFixed(t *testing.T) {
 		}
 	}
 	got, err := transformQuickBounds(initial, "nw", 10000, 10000, work)
-	if err != nil || got.Width != 320 || got.Height != 240 || got.X+got.Width != initial.X+initial.Width || got.Y+got.Height != initial.Y+initial.Height {
+	if err != nil || got.Width != quickMinWidth || got.Height != quickMinHeight || got.X+got.Width != initial.X+initial.Width || got.Y+got.Height != initial.Y+initial.Height {
 		t.Fatalf("minimum-size anchor drifted: %+v error=%v", got, err)
 	}
 	got, err = transformQuickBounds(initial, "nw", -10000, -10000, work)
-	if err != nil || got.Width != 1440 || got.Height != 900 || got.X+got.Width != 224 || got.Y+got.Height != 640 {
+	if err != nil || got.Width != 1440 || got.Height != 900 || got.X+got.Width != initial.X+initial.Width || got.Y+got.Height != initial.Y+initial.Height {
 		t.Fatalf("maximum-size anchor drifted: %+v error=%v", got, err)
 	}
 }
 
 func TestQuickWindowMoveCrossesDisplaysAndUsesInitialFrame(t *testing.T) {
-	initial := ScreenRect{X: 100, Y: 100, Width: 624, Height: 540}
+	initial := ScreenRect{X: 100, Y: 100, Width: 824, Height: 540}
 	work := mygo.Rectangle{Width: 1440, Height: 900}
 	got, err := transformQuickBounds(initial, "move", -1800.4, -800.6, work)
-	if err != nil || got != (ScreenRect{-1700, -701, 624, 540}) {
+	if err != nil || got != (ScreenRect{-1700, -701, 824, 540}) {
 		t.Fatalf("cross-display move was clamped or scaled: %+v error=%v", got, err)
 	}
 	for i := 0; i < 100; i++ {
 		got, err = transformQuickBounds(initial, "se", .4, .6, work)
-		if err != nil || got != (ScreenRect{100, 100, 624, 541}) {
+		if err != nil || got != (ScreenRect{100, 100, 824, 541}) {
 			t.Fatalf("sub-point gestures accumulated: %+v error=%v", got, err)
 		}
 	}

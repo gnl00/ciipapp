@@ -30,7 +30,7 @@ const (
 	quickWindowSide   = 12
 	quickWindowTop    = 28
 	quickWindowBottom = 112
-	quickMinWidth     = 320
+	quickMinWidth     = 680 + 2*quickWindowSide // Keep the full row of editing tools visible.
 	quickMinHeight    = 240
 )
 
@@ -218,6 +218,9 @@ func placeQuickImage(width, height int, source *ScreenRect, displays []mygo.Disp
 		content := ScreenRect{X: quickWindowSide - 1, Y: quickWindowTop - 1, Width: float64(panelWidth - 2*quickWindowSide + 2), Height: float64(panelHeight - quickWindowTop - quickWindowBottom + 2)}
 		if rectContains(content, imageRect) {
 			placement.Image, placement.Original = imageRect, true
+		} else {
+			// At a screen edge, keep the capture beside its source even when the toolbar is wider.
+			placement.Image.X = max(quickWindowSide, min(imageRect.X, float64(panelWidth-quickWindowSide)-w))
 		}
 	}
 	return placement, nil

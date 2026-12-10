@@ -21,12 +21,12 @@
     <button id="quick">截图后快捷编辑</button>
     <button id="editor">完整编辑器</button>
     <button id="compact">344 × 320</button>
-    <button id="normal">664 × 500</button>
+    <button id="normal">704 × 500</button>
     <button id="settings">快捷键设置</button>
   </header>
   <div id="frame">
     <div id="desktop" hidden>模拟桌面 · 快捷编辑已结束</div>
-    <iframe id="app" title="ciip 预览" width="664" height="500" src="./preview.html?mode=quick"></iframe>
+    <iframe id="app" title="ciip 预览" width="704" height="500" src="./preview.html?mode=quick"></iframe>
   </div>
   <p id="note">界面预览 · 背景模拟桌面，独立紧凑窗口，工具栏位于图片下方。复制、保存和贴图使用内存回执。</p>
   <p id="export-report" role="status" hidden></p>
@@ -55,7 +55,7 @@
     fit();
     document.querySelector('#quick').onclick = () => openPreview('quick');
     document.querySelector('#editor').onclick = () => openPreview('editor', 'fixture');
-    for (const [id, width, height] of [['compact', 344, 320], ['normal', 664, 500]]) {
+    for (const [id, width, height] of [['compact', 344, 320], ['normal', 704, 500]]) {
       document.querySelector('#' + id).onclick = () => {
         app.width = width;
         app.height = height;
