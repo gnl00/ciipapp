@@ -79,12 +79,11 @@
   </div>
   <main id="workspace">
     <section id="empty" class="empty-state" aria-label="开始截图">
-      <div class="empty-mark" aria-hidden="true"><span data-icon="capture"></span><span class="empty-dot"></span></div>
+      <div class="empty-mark" aria-hidden="true"></div>
       <h1>截下来，贴在手边。</h1>
-      <p>截图自动复制，标注后随时贴图。<br>需要修改时，回到编辑器接着改。</p>
+      <p>截图自动复制，也可以标注后置顶对照。</p>
       <button id="start-capture" class="primary">开始区域截图 <kbd>⇧⌘2</kbd></button>
-      <button id="start-open" class="text-button">或打开一张图片 <span>⌘O</span></button>
-      <div class="pin-guide"><span data-icon="pin"></span><span>贴图支持拖动、滚轮缩放和再次编辑<br><strong>双击贴图，即可关闭</strong></span></div>
+      <button id="start-open" class="text-button">打开图片 <span>⌘O</span></button>
     </section>
     <div id="canvas-scroll" hidden><div id="canvas-wrap"><div id="canvas-stage"><canvas id="canvas" tabindex="0" aria-label="截图编辑画布"></canvas><div id="selection-layer" role="group" aria-label="选中标注控制" hidden></div><div id="ocr-layer" aria-label="可选择的识别文字" hidden></div><textarea id="text-editor" aria-label="画布文字输入" placeholder="输入文字" maxlength="10000" rows="1" wrap="off" spellcheck="false" hidden></textarea></div></div></div>
     <div id="selection-actions" class="selection-actions" role="group" aria-label="选中标注操作" hidden>
@@ -102,7 +101,7 @@
         <div id="background-presets" class="background-presets" role="group" aria-label="静态背景"></div>
         <label class="panel-range"><span>边距</span><input id="background-padding" aria-label="背景边距" type="range" min="0" max="160" value="40"><output id="padding-value">40</output></label>
         <label class="panel-range"><span>圆角</span><input id="image-radius" aria-label="截图圆角" type="range" min="0" max="120" value="0"><output id="radius-value">0</output></label>
-        <p>点击背景换一组配色 · 图片输出会保留当前效果</p>
+        <p>再次点击背景可切换配色</p>
       </section></div><span id="filename" class="sr-only">截图，随手贴。</span><span id="status" class="sr-only" role="status" aria-live="polite">截图完成后，自动复制到剪贴板</span><span class="footer-space"></span><span id="dimensions"></span><div class="zoom-controls"><button id="zoom-out" aria-label="缩小" disabled>−</button><button id="zoom-value" title="点击恢复适应窗口" disabled>100%</button><button id="zoom-in" aria-label="放大" disabled>+</button><button id="fit" disabled>适应</button></div></footer>
   <dialog id="replace-dialog"><h2>保留当前编辑？</h2><p>当前标注还没有复制、保存或贴图。打开新截图将替换当前画布。</p><div><button id="replace-cancel">继续编辑</button><button id="replace-confirm" class="primary">替换画布</button></div></dialog>
   <script type="module" src="./mock.js"></script>

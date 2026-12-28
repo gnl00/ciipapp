@@ -38,7 +38,7 @@
 
 间距使用 `--space-1` 至 `--space-8`：紧凑工具间隔、按钮内边距与内容区留白属于不同层级，不把所有空间压缩到同一个值。圆角使用 `--radius-control`、`--radius-selector`、`--radius-panel`、`--radius-toolbar` 与 `--radius-dialog`。圆形关闭按钮和编号圆点使用 `--radius-round`。
 
-`--font-ui` 跟随 macOS 系统字体；`--text-xs`、`--text-sm`、`--text-base` 和 `--text-title` 区分数字说明、辅助文字、正文与设置标题。12px 关闭图标使用 `--icon-sm`；外围 26px 操作区使用 `--control-sm`。百分比和数值启用等宽数字，工具文字禁止选择，OCR 与错误信息保留按需选择能力。
+`--font-ui` 跟随 macOS 系统字体；`--text-xs`、`--text-sm`、`--text-base`、`--text-body` 和 `--text-title` 区分紧凑数字、辅助文字、控件、正文与设置标题。设置内容横向内边距使用 `--space-9`（32px），常规行最小高度使用 `--space-10`（48px）。12px 关闭图标使用 `--icon-sm`；外围 26px 操作区使用 `--control-sm`。百分比和数值启用等宽数字，工具文字禁止选择，OCR 与错误信息保留按需选择能力。
 
 ## 动效与系统偏好
 

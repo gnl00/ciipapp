@@ -2,7 +2,7 @@
 :root{
   color-scheme:light;
   --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;
-  --text-xs:10px;--text-sm:11px;--text-base:12px;--text-title:17px;
+  --text-xs:10px;--text-sm:11px;--text-base:12px;--text-body:13px;--text-title:17px;
   --weight-medium:500;--weight-semibold:600;
   --leading-ui:1.5;--leading-copy:1.65;
   --ink:#292b2d;--text-secondary:#59685f;--muted:#6d7871;--text-tertiary:#87918a;
@@ -15,7 +15,7 @@
   --control-hover:rgba(50,60,62,.07);--control-active:rgba(50,60,62,.12);--control-disabled-opacity:.35;
   --selector-bg:rgba(65,76,74,.055);--selector-ink:#485c50;
   --range-fill:#758b80;--range-track:rgba(79,100,90,.16);--range-thumb:#fafcfb;
-  --space-1:2px;--space-2:4px;--space-3:6px;--space-4:8px;--space-5:12px;--space-6:16px;--space-7:20px;--space-8:24px;
+  --space-1:2px;--space-2:4px;--space-3:6px;--space-4:8px;--space-5:12px;--space-6:16px;--space-7:20px;--space-8:24px;--space-9:32px;--space-10:48px;
   --radius:6px;--radius-control:7px;--radius-selector:8px;--radius-panel:12px;--radius-toolbar:13px;--radius-dialog:16px;--radius-round:50%;
   --control-sm:26px;--control-md:28px;--control-lg:32px;--icon-sm:12px;--icon-md:16px;--icon-tool:17px;
   --material-panel-bg:linear-gradient(155deg,rgba(252,253,251,.94),rgba(240,245,240,.97));

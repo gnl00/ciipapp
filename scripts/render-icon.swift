@@ -1,8 +1,8 @@
 import AppKit
-import CoreText
+
 
 // Run from the project root: swift scripts/render-icon.swift
-// The icon keeps the product wordmark; every size is drawn from the same glyph outlines.
+// Draw the sticker at each target resolution, simplifying the smallest sizes.
 let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
 let resources = root.appendingPathComponent("resources")
 let iconset = root.appendingPathComponent("build/ciip.iconset")
@@ -16,31 +16,6 @@ func color(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
 func gradient(_ colors: [CGColor], locations: [CGFloat]? = nil) -> CGGradient {
     CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: colors as CFArray, locations: locations)!
 }
-let font = NSFont.systemFont(ofSize: 340, weight: .heavy)
-let line = CTLineCreateWithAttributedString(NSAttributedString(string: "ciip", attributes: [.font: font, .kern: -19]))
-let lettering = CGMutablePath()
-for run in CTLineGetGlyphRuns(line) as! [CTRun] {
-    let count = CTRunGetGlyphCount(run)
-    var glyphs = [CGGlyph](repeating: 0, count: count)
-    var positions = [CGPoint](repeating: .zero, count: count)
-    CTRunGetGlyphs(run, CFRange(), &glyphs)
-    CTRunGetPositions(run, CFRange(), &positions)
-    let runFont = (CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName] as! CTFont
-    for i in 0..<count {
-        if let glyph = CTFontCreatePathForGlyph(runFont, glyphs[i], nil) {
-            lettering.addPath(glyph, transform: CGAffineTransform(translationX: positions[i].x, y: positions[i].y))
-        }
-    }
-}
-let bounds = lettering.boundingBoxOfPath
-let markScale: CGFloat = 589 / bounds.width
-let markHeight = bounds.height * markScale
-let letterX: CGFloat = 179
-let letterY = 512 - markHeight / 2 - bounds.minY * markScale
-let wordTransform = CGAffineTransform(a: markScale, b: 0, c: 0, d: markScale, tx: letterX - bounds.minX * markScale, ty: letterY)
-let word = CGMutablePath(); word.addPath(lettering, transform: wordTransform)
-let dot = CGRect(x: 796, y: letterY + 1, width: 58, height: 58)
-
 func drawIcon(size: Int) throws -> Data {
     let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size, bitsPerSample: 8,
                                  samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
@@ -50,25 +25,63 @@ func drawIcon(size: Int) throws -> Data {
     let tile = CGPath(roundedRect: CGRect(x: 90, y: 90, width: 844, height: 844), cornerWidth: 188, cornerHeight: 188, transform: nil)
     context.saveGState()
     context.setShadow(offset: CGSize(width: 0, height: -13), blur: 24, color: color(0x172820, 0.18))
-    context.setFillColor(color(0xE5E8E3)); context.addPath(tile); context.fillPath()
+    context.setFillColor(color(0xE65324)); context.addPath(tile); context.fillPath()
     context.restoreGState()
-    context.saveGState(); context.addPath(tile); context.clip()
-    context.drawLinearGradient(gradient([color(0xF9FAF6), color(0xEEF1EB), color(0xDDE3DC)], locations:[0,0.52,1]),
-                               start: CGPoint(x: 360,y: 934), end: CGPoint(x: 700,y: 90), options: [.drawsBeforeStartLocation,.drawsAfterEndLocation])
-    context.drawRadialGradient(gradient([color(0xFFFFFF,0.92), color(0xFFFFFF,0)], locations:[0,1]),
-                               startCenter: CGPoint(x: 290,y: 820), startRadius: 0,
-                               endCenter: CGPoint(x: 290,y: 820), endRadius: 640, options: [])
-    context.restoreGState()
-    // A soft outer lip, without ornamental rings or a separate badge around the logo.
-    context.saveGState(); context.addPath(tile); context.clip()
-    context.setLineWidth(3); context.setStrokeColor(color(0xFFFFFF,0.90)); context.addPath(tile); context.strokePath()
-    context.restoreGState()
+    func paint(_ path: CGPath, _ colors: [UInt32], from start: CGPoint, to end: CGPoint) {
+        context.saveGState()
+        context.addPath(path); context.clip()
+        context.drawLinearGradient(gradient(colors.map { color($0) }), start: start, end: end,
+                                   options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        context.restoreGState()
+    }
+    paint(tile, [0xFFB953, 0xFF702F, 0xE7441C], from: CGPoint(x:340,y:934), to: CGPoint(x:640,y:90))
     context.saveGState()
-    context.setShadow(offset: CGSize(width: 0, height: -1.5), blur: 0.8, color: color(0xFFFFFF,0.82))
-    context.setFillColor(color(0x292D2C)); context.addPath(word); context.fillPath()
+    context.addPath(tile); context.clip()
+    context.setStrokeColor(color(0xFFFFFF,0.55)); context.setLineWidth(6)
+    context.addPath(tile); context.strokePath()
+    context.translateBy(x:512,y:512)
+    context.rotate(by:0.16)
+    // A peeled lower corner exposes the warm underside of the paper.
+    let sheet = CGMutablePath()
+    sheet.move(to: CGPoint(x:-190,y:-240))
+    sheet.addLine(to: CGPoint(x:114,y:-240))
+    sheet.addCurve(to: CGPoint(x:309,y:-49), control1: CGPoint(x:207,y:-240), control2: CGPoint(x:309,y:-133))
+    sheet.addLine(to: CGPoint(x:309,y:121))
+    sheet.addQuadCurve(to: CGPoint(x:190,y:240), control: CGPoint(x:309,y:240))
+    sheet.addLine(to: CGPoint(x:-190,y:240))
+    sheet.addQuadCurve(to: CGPoint(x:-309,y:121), control: CGPoint(x:-309,y:240))
+    sheet.addLine(to: CGPoint(x:-309,y:-121))
+    sheet.addQuadCurve(to: CGPoint(x:-190,y:-240), control: CGPoint(x:-309,y:-240))
+    sheet.closeSubpath()
+    context.saveGState()
+    context.setShadow(offset: CGSize(width:0,height:-30), blur:38, color:color(0xA22908,0.58))
+    context.setFillColor(color(0xFFC185))
+    context.translateBy(x:0,y:-13)
+    context.addPath(sheet); context.fillPath()
     context.restoreGState()
-    context.saveGState(); context.addEllipse(in: dot); context.clip()
-    context.drawLinearGradient(gradient([color(0xD97449), color(0xC75B32)]), start: CGPoint(x:dot.midX,y:dot.maxY), end:CGPoint(x:dot.midX,y:dot.minY),options:[])
+    paint(sheet, [0xFFFFFF,0xFFFBED,0xFFD799], from: CGPoint(x:-60,y:184), to: CGPoint(x:120,y:-268))
+    let fold = CGMutablePath()
+    fold.move(to: CGPoint(x:114,y:-240))
+    fold.addCurve(to: CGPoint(x:309,y:-49), control1: CGPoint(x:207,y:-240), control2: CGPoint(x:309,y:-133))
+    fold.addCurve(to: CGPoint(x:114,y:-240), control1: CGPoint(x:158,y:-26), control2: CGPoint(x:100,y:-98))
+    context.saveGState()
+    context.setShadow(offset: CGSize(width:-9,height:10), blur:20, color:color(0xCE6313,0.33))
+    context.setFillColor(color(0xFFDA96)); context.addPath(fold); context.fillPath()
+    context.restoreGState()
+    paint(fold,[0xFFFFFC,0xFFE5AC,0xFFAA53],from:CGPoint(x:146,y:-75),to:CGPoint(x:244,y:-179))
+    for x: CGFloat in [-110, 66] {
+        let eye = CGPath(roundedRect: CGRect(x:x-39,y:-20,width:78,height:143), cornerWidth:39, cornerHeight:39, transform:nil)
+        paint(eye,[0x132624,0x324940],from:CGPoint(x:x,y:110),to:CGPoint(x:x,y:-20))
+        if size >= 64 {
+            context.setFillColor(color(0xFFFFFF,0.93))
+            context.fillEllipse(in:CGRect(x:x-20,y:72,width:25,height:32))
+        }
+    }
+    context.setLineWidth(size <= 32 ? 40 : 29)
+    context.setLineCap(.round); context.setStrokeColor(color(0x253A32))
+    context.move(to:CGPoint(x:-92,y:-84))
+    context.addQuadCurve(to:CGPoint(x:48,y:-84),control:CGPoint(x:-22,y:-163))
+    context.strokePath()
     context.restoreGState()
     return bitmap.representation(using: .png, properties: [:])!
 }
@@ -77,6 +90,9 @@ let sizes = [("icon_16x16.png",16),("icon_16x16@2x.png",32),("icon_32x32.png",32
              ("icon_512x512.png",512),("icon_512x512@2x.png",1024)]
 for (name,size) in sizes { try drawIcon(size:size).write(to:iconset.appendingPathComponent(name)) }
 try drawIcon(size:1024).write(to:resources.appendingPathComponent("icon.png"))
+for destination in ["frontend/src/icon.png", "website/public/icon.png"] {
+    try drawIcon(size:256).write(to:root.appendingPathComponent(destination))
+}
 let process=Process();process.executableURL=URL(fileURLWithPath:"/usr/bin/iconutil")
 process.arguments=["-c","icns",iconset.path,"-o",resources.appendingPathComponent("ciip.icns").path]
 try process.run();process.waitUntilExit()

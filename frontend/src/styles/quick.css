@@ -16,8 +16,16 @@ body.quick-mode{display:block;background:transparent}
 .quick-mode .toolbar .tool-group>button{flex:none;min-width:32px;height:32px;padding:0 7px;border-radius:7px}
 .quick-mode .quick-tools{display:flex;align-items:center;gap:2px;flex:1;min-width:36px;--app-region:no-drag}
 .quick-mode #tools{flex:1;min-width:36px;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px 1px;margin:-2px 0}
-.quick-mode #tools::-webkit-scrollbar{display:none}
-.quick-mode .quick-tool-scroll{display:flex;align-items:center;justify-content:center;flex:none;width:18px;min-width:18px;height:28px;padding:0;border-radius:6px;color:#627568;background:#f7faf56b;box-shadow:inset 0 0 0 .5px #677b681c}
+.quick-mode #tools::-webkit-scrollbar,.quick-mode .settings-nav::-webkit-scrollbar{display:none}
+@supports selector(:has(+ button)){
+ .quick-mode #tools:not(:focus-within){
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 var(--fade-left,0px),#000 calc(100% - var(--fade-right,0px)),transparent);
+  mask-image:linear-gradient(to right,transparent,#000 var(--fade-left,0px),#000 calc(100% - var(--fade-right,0px)),transparent)
+ }
+ .quick-tool-scroll:enabled:not([hidden])+#tools{--fade-left:12px}
+ #tools:has(+.quick-tool-scroll:enabled:not([hidden])){--fade-right:12px}
+}
+.quick-mode .quick-tool-scroll{display:flex;align-items:center;justify-content:center;flex:none;width:18px;min-width:18px;height:28px;padding:0;border-radius:6px;color:#627568;background:transparent}
 .quick-mode .quick-tools .quick-tool-scroll svg{width:12px;height:12px;stroke-width:1.8}
 .quick-mode .quick-tool-scroll:disabled{opacity:.23;background:transparent;box-shadow:none}
 .quick-mode .quick-tool-scroll:not(:disabled):hover{background:#6f86751c;color:#344f3d}
@@ -34,7 +42,7 @@ body.quick-mode{display:block;background:transparent}
 .quick-mode #copy:not(:disabled):active{background:var(--control-active)}
 .quick-mode #copy>span:not([data-icon]){display:none}
 .quick-mode .toolbar svg{width:17px;height:17px}
-.quick-mode .properties{height:36px;min-height:36px;padding:0 11px;gap:11px;background:linear-gradient(90deg,#7e91790a,#ffffff32,#7e917909);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
+.quick-mode .properties{height:36px;min-height:36px;padding:0 12px;gap:12px;background:linear-gradient(90deg,#7e91790a,#ffffff32,#7e917909);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
 .quick-mode .properties::-webkit-scrollbar{display:none}
 .quick-mode .properties>*{flex:none}
 .quick-mode .tool-hint,.quick-mode .text-instruction{display:none}
@@ -69,14 +77,13 @@ body.quick-mode{display:block;background:transparent}
  .quick-mode #settings-dialog{width:calc(100vw - 16px);max-width:calc(100vw - 16px);height:min(520px,calc(100vh - 16px));max-height:calc(100vh - 16px);border-radius:12px}
  .quick-mode .settings-header{height:44px;padding:0 12px 0 16px}
  .quick-mode .settings-layout{height:calc(100% - 44px);flex-direction:column}
- .quick-mode .settings-nav{width:100%;flex-direction:row;gap:2px;padding:6px 8px;overflow-x:auto;scrollbar-width:thin}
+ .quick-mode .settings-nav{width:100%;flex-direction:row;gap:2px;padding:8px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
  .quick-mode .settings-nav>button{height:30px;padding:0 8px;gap:5px;font-size:11px}
  .quick-mode .settings-nav svg{width:15px;height:15px}
- .quick-mode .settings-nav-brand{display:none}
- .quick-mode .settings-content{padding:14px 16px}
+ .quick-mode .settings-content{padding:12px 16px}
  .quick-mode .settings-content h3{font-size:15px}
  .quick-mode .settings-intro{margin-bottom:12px!important}
- .quick-mode .setting-row{gap:9px}
+ .quick-mode .setting-row{gap:8px}
  .quick-mode .shortcut-row>span:first-child{min-width:70px}
  .quick-mode .shortcut-recorder{min-width:96px;padding:0 8px!important}
  .quick-mode .setting-segments button{padding:0 7px}
@@ -84,7 +91,7 @@ body.quick-mode{display:block;background:transparent}
  .quick-mode .settings-actions{flex-wrap:wrap}
  .quick-mode .permission-status{padding:10px;gap:8px}
  .quick-mode .permission-guide-card{gap:10px}
- .quick-mode .mini-app-mark{width:48px;height:48px;font-size:21px;border-radius:12px}
+ .quick-mode .mini-app-mark{width:48px;height:48px}
 }
 @media(prefers-reduced-transparency:reduce){
  :root:has(body.quick-selecting){background:transparent}
