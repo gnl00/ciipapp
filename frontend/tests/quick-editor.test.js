@@ -8,7 +8,7 @@ import {quickCanvasRect,fitQuickImage} from '../src/quick-layout.ts';
 import {createQuickWindowGesture} from '../src/quick-window.ts';
 
 const source=readTypeScript(process.env.CIIP_QUICK_SOURCE||new URL('../src/quick.ts',import.meta.url))
- .replace(/^import .*;\n/gm,'').replace(/^export const isQuickMode=.*;$/m,'const isQuickMode=true;').replace('export function createQuickEditor','function createQuickEditor');
+ .replace(/^import .*;\n/gm,'').replace('export const isQuickMode','const isQuickMode').replace('export function createQuickEditor','function createQuickEditor');
 function fixture(image={dataURL:'fixture',width:1280,height:720},placement={panel:{width:664,height:500},image:{x:12,y:28,width:640,height:360},scale:.5,original:true},manualFrames=false,hooks={}) {
  const listeners={},nodes=[],calls=[],observers=[],frames=[],notifications=[];
  let finishes=0,serializations=0;
@@ -25,7 +25,7 @@ function fixture(image={dataURL:'fixture',width:1280,height:720},placement={pane
  copy.querySelector=()=>({remove(){labelRemoved=true;}});
  const document={body:node(),createElement:node,querySelector:selector=>({'.toolbar':toolbar,'.properties':properties,'#tools':tools,'#copy':copy,'#canvas-wrap':wrap,'#busy':busy,'#canvas':canvas,'dialog[open]':modal?{}:null}[selector]),addEventListener(){}};
  const observer=class{constructor(callback){this.callback=callback;observers.push(this);}observe(){}disconnect(){this.disconnected=true;}};
- const context=vm.createContext({errorMessage,document,location:{search:hooks.selection?'?mode=quick&selection=1':'?mode=quick'},URLSearchParams,ResizeObserver:observer,MutationObserver:observer,matchMedia:()=>({matches:false}),innerWidth:664,innerHeight:500,window:{addEventListener:(type,fn)=>listeners[type]=fn},requestAnimationFrame:fn=>manualFrames?frames.push(fn):setImmediate(fn),setTimeout,clearTimeout,createQuickWindowGesture:options=>createQuickWindowGesture({...options,requestFrame:fn=>setImmediate(fn),cancelFrame:clearImmediate}),quickCanvasRect,fitQuickImage});
+ const context=vm.createContext({errorMessage,document,location:{search:hooks.full?'':hooks.selection?'?mode=quick&selection=1':'?mode=quick'},URLSearchParams,ResizeObserver:observer,MutationObserver:observer,matchMedia:()=>({matches:false}),innerWidth:664,innerHeight:500,window:{addEventListener:(type,fn)=>listeners[type]=fn},requestAnimationFrame:fn=>manualFrames?frames.push(fn):setImmediate(fn),setTimeout,clearTimeout,createQuickWindowGesture:options=>createQuickWindowGesture({...options,requestFrame:fn=>setImmediate(fn),cancelFrame:clearImmediate}),quickCanvasRect,fitQuickImage});
  vm.runInContext(source,context);
  const editor=context.createQuickEditor({call:async(method,...args)=>{calls.push({method,args});if(method===hooks.failMethod)throw Error('native operation failed');if(method==='GetQuickCapture'){await hooks.captureReady;return {image,placement,doubleClickMS:800};}if(method==='QuickReady'){focused=toolbar;await hooks.quickReady;}if(method==='GetQuickBounds')return {x:100,y:100,width:664,height:500};},loadCapture:async()=>hooks.loadCapture?.(),finishEditing(){finishes++;return hooks.finishEditing?.();},async copyCapture(){calls.push({method:'CopyImage',args:[image.dataURL]});await hooks.copyCapture?.();},prepareTool:tool=>hooks.prepareTool?.(tool),serialize:()=>{serializations++;return '{"base":"fixture"}';},notify:(message,error)=>notifications.push({message,error}),canCloseCanvas:()=>closable});
  return {editor,calls,listeners,wrap,busy,canvas,toolbar,tools,observers,toolButtons,notifications,body:document.body,nodes,frame(){frames.splice(0).forEach(fn=>fn());},get finishes(){return finishes;},get serializations(){return serializations;},get focused(){return focused;},get labelRemoved(){return labelRemoved;},set modal(value){modal=value;},set closable(value){closable=value;},resizeTools(width){toolsWidth=width;if(tools.parentElement)tools.parentElement.clientWidth=width;observers.forEach(observer=>observer.callback([]));},selectTool(index){toolButtons.forEach((button,i)=>button.attributes['aria-pressed']=String(i===index));observers.forEach(observer=>observer.callback([]));},resize(width,height){context.innerWidth=width;context.innerHeight=height;listeners.resize();}};
@@ -172,8 +172,8 @@ test('quick readiness waits for a painted canvas and remains bounded when a hidd
  const hidden=fixture(undefined,undefined,true);await hidden.editor.start();assert.equal(hidden.calls.filter(call=>call.method==='QuickReady').length,1);
 });
 
-test('overflowing quick tools expose directional scrolling while wide toolbars need no controls',()=>{
- const h=fixture(),back=h.nodes.find(node=>node.attributes['aria-label']==='向左查看更多工具'),next=h.nodes.find(node=>node.attributes['aria-label']==='向右查看更多工具');
+for(const full of [false,true])test(`overflowing ${full?'full':'quick'} tools expose scrolling only when needed`,()=>{
+ const h=fixture(undefined,undefined,false,{full}),back=h.nodes.find(node=>node.attributes['aria-label']==='向左查看更多工具'),next=h.nodes.find(node=>node.attributes['aria-label']==='向右查看更多工具');
  assert.ok(back&&next,'the clipped tools need operable overflow controls');assert.equal(back.hidden,true);assert.equal(next.hidden,true);
  h.resizeTools(200);assert.equal(back.hidden,false);assert.equal(next.hidden,false);assert.equal(back.disabled,true);assert.equal(next.disabled,false);
  next.click();assert.ok(h.tools.scrollLeft>0);assert.equal(back.disabled,false);

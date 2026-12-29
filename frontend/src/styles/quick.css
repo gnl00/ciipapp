@@ -14,23 +14,7 @@ body.quick-mode{display:block;background:transparent}
 .quick-mode .toolbar{padding:7px;gap:6px;height:46px;min-height:46px;background:transparent;border-bottom:0;--app-region:no-drag}
 .quick-mode .capture-group,.quick-mode .capture-group+.divider{display:none}
 .quick-mode .toolbar .tool-group>button{flex:none;min-width:32px;height:32px;padding:0 7px;border-radius:7px}
-.quick-mode .quick-tools{display:flex;align-items:center;gap:2px;flex:1;min-width:36px;--app-region:no-drag}
-.quick-mode #tools{flex:1;min-width:36px;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px 1px;margin:-2px 0}
-.quick-mode #tools::-webkit-scrollbar,.quick-mode .settings-nav::-webkit-scrollbar{display:none}
-@supports selector(:has(+ button)){
- .quick-mode #tools:not(:focus-within){
-  -webkit-mask-image:linear-gradient(to right,transparent,#000 var(--fade-left,0px),#000 calc(100% - var(--fade-right,0px)),transparent);
-  mask-image:linear-gradient(to right,transparent,#000 var(--fade-left,0px),#000 calc(100% - var(--fade-right,0px)),transparent)
- }
- .quick-tool-scroll:enabled:not([hidden])+#tools{--fade-left:12px}
- #tools:has(+.quick-tool-scroll:enabled:not([hidden])){--fade-right:12px}
-}
-.quick-mode .quick-tool-scroll{display:flex;align-items:center;justify-content:center;flex:none;width:18px;min-width:18px;height:28px;padding:0;border-radius:6px;color:#627568;background:transparent}
-.quick-mode .quick-tools .quick-tool-scroll svg{width:12px;height:12px;stroke-width:1.8}
-.quick-mode .quick-tool-scroll:disabled{opacity:.23;background:transparent;box-shadow:none}
-.quick-mode .quick-tool-scroll:not(:disabled):hover{background:#6f86751c;color:#344f3d}
-.quick-mode .quick-tool-scroll:not(:disabled):active{background:#6f86752c}
-.quick-mode .quick-tool-scroll:focus-visible{outline:1.5px solid var(--selection-strong);outline-offset:-2px}
+.quick-mode .quick-tools{flex:1}
 .quick-mode #tools>button.active{background:#687e6c15;box-shadow:inset 0 0 0 .7px #6173662b;color:#344a3b}
 .quick-mode #tools>button:focus-visible{outline:2px solid var(--selection-strong);outline-offset:-3px}
 .quick-mode .toolbar .divider{height:18px;width:1px;margin:0 1px;background:linear-gradient(transparent,#687c6c26 22% 78%,transparent)}
@@ -74,24 +58,6 @@ body.quick-mode{display:block;background:transparent}
 @media(max-width:560px){
  .quick-mode .toolbar .tool-group:has(#undo),.quick-mode .quick-tools+.divider{display:none}
  .quick-mode .toolbar{gap:5px}
- .quick-mode #settings-dialog{width:calc(100vw - 16px);max-width:calc(100vw - 16px);height:min(520px,calc(100vh - 16px));max-height:calc(100vh - 16px);border-radius:12px}
- .quick-mode .settings-header{height:44px;padding:0 12px 0 16px}
- .quick-mode .settings-layout{height:calc(100% - 44px);flex-direction:column}
- .quick-mode .settings-nav{width:100%;flex-direction:row;gap:2px;padding:8px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
- .quick-mode .settings-nav>button{height:30px;padding:0 8px;gap:5px;font-size:11px}
- .quick-mode .settings-nav svg{width:15px;height:15px}
- .quick-mode .settings-content{padding:12px 16px}
- .quick-mode .settings-content h3{font-size:15px}
- .quick-mode .settings-intro{margin-bottom:12px!important}
- .quick-mode .setting-row{gap:8px}
- .quick-mode .shortcut-row>span:first-child{min-width:70px}
- .quick-mode .shortcut-recorder{min-width:96px;padding:0 8px!important}
- .quick-mode .setting-segments button{padding:0 7px}
- .quick-mode .setting-icon-options button{width:33px}
- .quick-mode .settings-actions{flex-wrap:wrap}
- .quick-mode .permission-status{padding:10px;gap:8px}
- .quick-mode .permission-guide-card{gap:10px}
- .quick-mode .mini-app-mark{width:48px;height:48px}
 }
 @media(prefers-reduced-transparency:reduce){
  :root:has(body.quick-selecting){background:transparent}

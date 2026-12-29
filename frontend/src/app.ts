@@ -347,6 +347,7 @@ function updateUI() {
   document.querySelectorAll<HTMLButtonElement>('[data-color]').forEach(button => { button.classList.toggle('selected',button.dataset.color===color); button.setAttribute('aria-pressed',String(button.dataset.color===color)); button.disabled=busy; });
   for (const id of (['copy','save','pin'] as const)) $(id).disabled=(!doc&&!quickEditor?.selecting)||busy||tool==='crop';
   for (const id of (['zoom-in','zoom-out','zoom-value','fit'] as const)) $(id).disabled=!doc||busy||tool==='crop';
+  document.querySelectorAll<HTMLButtonElement>('[data-capture]').forEach(button=>button.disabled=busy);
   $('capture').disabled=busy; $('start-capture').disabled=busy;
   for (const id of (['capture-menu-toggle','open','start-open','stroke','font-size','delete','cancel-crop','number-value','number-size'] as const)) $(id).disabled=busy;
   $('undo').disabled=!history?.canUndo||busy; $('redo').disabled=!history?.canRedo||busy;
@@ -876,9 +877,15 @@ initializeAppearance();
 updateUI();
 function updateShortcutLabels(status:ShortcutStatus) {
  for(const [action,label]of ([['area','区域截图'],['window','窗口截图'],['element','元素截图'],['screen','全屏截图']] as const)){
-  const button=document.querySelector<HTMLButtonElement>(`[data-capture=${action}]`);if(!button)continue;
-  let key=button.querySelector('kbd')!;if(!key){key=document.createElement('kbd');button.append(key);}const display=status?.[action]?.display;key.textContent=display==='未设置'?'':display||'';
-  button.title=[label,key.textContent,action==='element'?'单击选择元素，拖动框选区域':''].filter(Boolean).join(' ');
+  const display=status?.[action]?.display;
+  const shortcut=display==='未设置'?'':display||'';
+  document.querySelectorAll<HTMLButtonElement>(`[data-capture=${action}]`).forEach(button=>{
+   if(button.closest('#capture-menu')){
+    const key=button.querySelector('kbd')||button.appendChild(document.createElement('kbd'));
+    key.textContent=shortcut;
+   }
+   button.title=[label,shortcut,action==='element'?'单击选择元素，拖动框选区域':''].filter(Boolean).join(' ');
+  });
  }
  const area=status?.area?.display||'',pin=status?.pin?.display||'';
  $('capture').title=`区域截图 ${area}`.trim();$('start-capture').querySelector('kbd')!.textContent=area;

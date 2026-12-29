@@ -5,7 +5,7 @@ import {quickCanvasRect,fitQuickImage} from './quick-layout.ts';
 import {createQuickWindowGesture} from './quick-window.ts';
 export const isQuickMode=new URLSearchParams(location.search).get('mode')==='quick';
 const glyph=(path:string)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
-function createQuickToolScroll(tools:HTMLElement) {
+function createToolScroll(tools:HTMLElement) {
  const frame=document.createElement('div');frame.className='quick-tools';tools.before(frame);
  const buttons=[-1,1].map(direction=>{
   const button=document.createElement('button'),label=`向${direction<0?'左':'右'}查看更多工具`;
@@ -40,14 +40,17 @@ function createQuickToolScroll(tools:HTMLElement) {
  return {destroy(){resized.disconnect();selected.disconnect();tools.removeEventListener('scroll',update);tools.removeEventListener('focusin',focus);}};
 }
 export function createQuickEditor({call,loadCapture,finishEditing,copyCapture,prepareTool,serialize,notify,canCloseCanvas}:{call:NativeCall;loadCapture:(image:CaptureImage,message?:string)=>Promise<void>;finishEditing:()=>void|Promise<void>;copyCapture:()=>Promise<void>;prepareTool:(tool:string)=>void;serialize:()=>string;notify:(message:string,error?:boolean)=>void;canCloseCanvas?:(event:MouseEvent)=>boolean}) {
- if(!isQuickMode)return null;
+ const toolScroll=createToolScroll(document.querySelector<HTMLElement>('#tools')!);
+ if(!isQuickMode){
+  window.addEventListener('pagehide',toolScroll.destroy);
+  return null;
+ }
  document.body.classList.add('quick-mode');
  let selecting=new URLSearchParams(location.search).get('selection')==='1';
  if(selecting)document.body.classList.add('quick-selecting');
  const toolbar=document.querySelector<HTMLElement>('.toolbar')!,properties=document.querySelector<HTMLElement>('.properties')!,canvas=document.querySelector<HTMLCanvasElement>('#canvas')!;
  const panel=document.createElement('section');panel.className='quick-toolbar';panel.setAttribute('aria-label','快捷编辑工具栏');
  toolbar.before(panel);panel.append(toolbar,properties);
- const toolScroll=createQuickToolScroll(document.querySelector<HTMLElement>('#tools')!);
  const grip=document.createElement('div');grip.className='quick-window-grip';grip.title='拖动移动截图窗口 · 拖动窗口边缘缩放';grip.setAttribute('aria-label','移动截图窗口');document.body.append(grip);
  const full=document.createElement('button');full.className='quick-full';full.title='在完整编辑器中继续';full.setAttribute('aria-label','打开编辑器');full.innerHTML=glyph('M9 3H4a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-5M13 3h8v8M21 3 11 13');toolbar.prepend(full);
  const done=document.createElement('button');done.className='quick-finish';done.title='复制图片并完成';done.setAttribute('aria-label','复制图片并完成');done.innerHTML=glyph('m5 12 4 4L19 6');toolbar.append(done);

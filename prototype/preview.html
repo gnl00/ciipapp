@@ -81,8 +81,13 @@
     <section id="empty" class="empty-state" aria-label="开始截图">
       <div class="empty-mark" aria-hidden="true"></div>
       <h1>截下来，贴在手边。</h1>
-      <p>截图自动复制，也可以标注后置顶对照。</p>
+      <p>截图自动复制，也能标注后贴在屏幕上。</p>
       <button id="start-capture" class="primary">开始区域截图 <kbd>⇧⌘2</kbd></button>
+      <div class="capture-alternatives" role="group" aria-label="其他截图方式">
+        <button data-capture="window">窗口截图</button>
+        <button data-capture="element">元素截图</button>
+        <button data-capture="screen">全屏截图</button>
+      </div>
       <button id="start-open" class="text-button">打开图片 <span>⌘O</span></button>
     </section>
     <div id="canvas-scroll" hidden><div id="canvas-wrap"><div id="canvas-stage"><canvas id="canvas" tabindex="0" aria-label="截图编辑画布"></canvas><div id="selection-layer" role="group" aria-label="选中标注控制" hidden></div><div id="ocr-layer" aria-label="可选择的识别文字" hidden></div><textarea id="text-editor" aria-label="画布文字输入" placeholder="输入文字" maxlength="10000" rows="1" wrap="off" spellcheck="false" hidden></textarea></div></div></div>
